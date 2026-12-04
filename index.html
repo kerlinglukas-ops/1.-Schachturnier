@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schachturnier</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mu:#6b6a66;--ac:#2f6b4f;--ln:#e2dfd6;--hi:#e4f1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171815;--card:#222320;--tx:#ecebe6;--mu:#a09f98;--ac:#6fc29a;--ln:#363731;--hi:#27382f;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;margin:4px 0 2px}h2{font-size:18px;margin:26px 0 8px;color:var(--ac)}
+.sub{color:var(--mu);font-size:14px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 6px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-size:12px;color:var(--mu);font-weight:600;text-transform:uppercase}
+td.n,th.n{text-align:center}
+tr.up td{background:var(--hi)}
+.g{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.g:last-child{border:0}.g .r{font-weight:700;min-width:44px;text-align:right}
+.mu{color:var(--mu)}.note{font-size:13px;color:var(--mu);margin-top:6px}
+.vs{display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
+.big{font-size:24px;font-weight:700;color:var(--ac)}
+.win{color:var(--ac);font-weight:700}
+.rules li{margin:3px 0;font-size:14px}
+</style></head><body><main>
+<h1>♟ Schachturnier</h1>
+<p class="sub" id="stand"></p>
+<div id="app"></div>
+<h2>Regeln</h2>
+<div class="card"><ul class="rules" style="margin:0;padding-left:18px">
+<li>Gruppen: 2 × 4 Spieler, Hin- und Rückspiel, 10 Min. Schnellschach (1 Sieg = 1, Remis = ½).</li>
+<li>Unklare Plätze 1/2: Entscheidungsspiel, 3 Min. Blitz.</li>
+<li>Die ersten zwei jeder Gruppe → Halbfinale (A1–B2, B1–A2), 4 Spiele, je 2× Weiß/Schwarz.</li>
+<li>Halbfinal-Verlierer: 4 Spiele um Platz 3; Sieger: Finale über 4 Spiele. Gleichstand → 3 Min. Blitz.</li>
+</ul></div>
+<script>
+// ===== DATEN (hier werden die Ergebnisse gepflegt) =====
+// Ergebnis pro Partie: "w" = Weiß gewinnt, "s" = Schwarz gewinnt, "d" = Remis, null = noch offen
+// Im K.-o.-Teil: "a" = Spieler A gewinnt, "b" = Spieler B gewinnt, "d" = Remis
+const D={
+ stand:"Noch keine Partien gespielt",
+ groups:{
+  A:{players:["Spieler 1","Spieler 2","Spieler 3","Spieler 4"],g:Array(12).fill(null),po:null},
+  B:{players:["Spieler 5","Spieler 6","Spieler 7","Spieler 8"],g:Array(12).fill(null),po:null}
+ },
+ sf1:{g:[null,null,null,null],tb:null},
+ sf2:{g:[null,null,null,null],tb:null},
+ p3:{g:[null,null,null,null],tb:null},
+ fin:{g:[null,null,null,null],tb:null}
+};
+// ===== ENDE DATEN =====
+const SCH=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
+const E=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt=x=>x%1?(x>=1?Math.floor(x):"")+"½":String(x);
+function games(G){const L=[];SCH.forEach((p,i)=>L.push([p[0],p[1],G.g[i],i<2?1:i<4?2:3]));SCH.forEach((p,i)=>L.push([p[1],p[0],G.g[6+i],4+(i>>1)]));return L}
+function table(G){
+ const T=G.players.map((n,i)=>({i,n,p:0,gp:0,w:0,d:0,l:0}));
+ games(G).forEach(([w,b,r])=>{if(!r)return;T[w].gp++;T[b].gp++;
+  if(r=="d"){T[w].p+=.5;T[b].p+=.5;T[w].d++;T[b].d++}
+  else if(r=="w"){T[w].p++;T[w].w++;T[b].l++}else{T[b].p++;T[b].w++;T[w].l++}});
+ T.sort((a,b)=>b.p-a.p||a.i-b.i);
+ const tie=T[1].p==T[2].p&&T.every(t=>t.gp==6)&&!G.po;
+ if(G.po){const k=T.findIndex(t=>t.n==G.po);if(k==2&&T[1].p==T[2].p)[T[1],T[2]]=[T[2],T[1]]}
+ return{T,tie,done:T.every(t=>t.gp==6)&&!tie};
+}
+function ko(M,a,b){
+ let A=0,B=0,n=0;M.g.forEach(r=>{if(!r)return;n++;if(r=="a")A++;else if(r=="b")B++;else{A+=.5;B+=.5}});
+ let win=null;if(n==4){win=A>B?a:B>A?b:M.tb=="a"?a:M.tb=="b"?b:null}
+ return{A,B,n,win,tie:n==4&&A==B&&!win,lose:win?(win==a?b:a):null};
+}
+function grp(k){
+ const G=D.groups[k],t=table(G);
+ let h=`<h2>Gruppe ${k}</h2><div class="card scroll"><table><tr><th>#</th><th>Spieler</th><th class="n">Sp</th><th class="n">S</th><th class="n">R</th><th class="n">N</th><th class="n">Pkt</th></tr>`;
+ t.T.forEach((x,i)=>h+=`<tr class="${i<2&&t.done?"up":""}"><td>${i+1}</td><td>${E(x.n)}</td><td class="n">${x.gp}</td><td class="n">${x.w}</td><td class="n">${x.d}</td><td class="n">${x.l}</td><td class="n"><b>${fmt(x.p)}</b></td></tr>`);
+ h+=`</table>`;
+ if(t.tie)h+=`<div class="note">⚖️ Gleichstand um Platz 2 → Entscheidungsspiel (3 Min. Blitz)</div>`;
+ if(G.po)h+=`<div class="note">Entscheidungsspiel gewonnen: <b>${E(G.po)}</b></div>`;
+ h+=`</div><div class="card">`;
+ games(G).forEach(([w,b,r,rd])=>{
+  const res=r=="w"?"1 – 0":r=="s"?"0 – 1":r=="d"?"½ – ½":"–";
+  h+=`<div class="g"><span><span class="mu">R${rd}</span> ⬜ ${E(G.players[w])} · ⬛ ${E(G.players[b])}</span><span class="r">${res}</span></div>`});
+ return h+`</div>`;
+}
+function match(title,M,a,b,note){
+ const r=ko(M,a||"?",b||"?");
+ let h=`<div class="card"><div class="mu" style="font-size:13px;font-weight:600">${title}</div><div class="vs"><span class="${r.win==a&&a?"win":""}">${E(a||"–")}</span><span class="big">${a&&b?fmt(r.A)+" : "+fmt(r.B):"– : –"}</span><span class="${r.win==b&&b?"win":""}" style="text-align:right">${E(b||"–")}</span></div>`;
+ if(r.tie)h+=`<div class="note">⚖️ Gleichstand → Entscheidung per 3-Min.-Blitz</div>`;
+ else if(M.tb)h+=`<div class="note">Blitz-Entscheidung für ${E(M.tb=="a"?a:b)}</div>`;
+ else if(note)h+=`<div class="note">${note}</div>`;
+ return{h:h+`</div>`,r};
+}
+function render(){
+ document.getElementById("stand").textContent="Stand: "+D.stand;
+ const tA=table(D.groups.A),tB=table(D.groups.B);
+ const A1=tA.done?tA.T[0].n:null,A2=tA.done?tA.T[1].n:null,B1=tB.done?tB.T[0].n:null,B2=tB.done?tB.T[1].n:null;
+ let h=grp("A")+grp("B")+`<h2>Halbfinale</h2>`;
+ const s1=match("Halbfinale 1 · Sieger Gr. A gegen Zweiter Gr. B · 4 Spiele",D.sf1,A1,B2,"A1 gegen B2"),
+       s2=match("Halbfinale 2 · Sieger Gr. B gegen Zweiter Gr. A · 4 Spiele",D.sf2,B1,A2,"B1 gegen A2");
+ h+=s1.h+s2.h+`<h2>Spiel um Platz 3</h2>`;
+ const p3=match("Verlierer der Halbfinals · 4 Spiele",D.p3,s1.r.lose,s2.r.lose,"Wird nach den Halbfinals festgelegt");
+ h+=p3.h+`<h2>Finale</h2>`;
+ const f=match("Sieger der Halbfinals · 4 Spiele",D.fin,s1.r.win,s2.r.win,"Wird nach den Halbfinals festgelegt");
+ h+=f.h;
+ if(f.r.win)h+=`<div class="card" style="text-align:center"><div class="big">🏆 ${E(f.r.win)}</div><div class="mu">Turniersieger${p3.r.win?` · Platz 3: ${E(p3.r.win)}`:""}</div></div>`;
+ document.getElementById("app").innerHTML=h;
+}
+render();
+</script></main></body></html>
