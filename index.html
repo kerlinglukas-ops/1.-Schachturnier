@@ -30,7 +30,7 @@ tr.up td{background:var(--hi)}
 <div id="app"></div>
 <h2>Regeln</h2>
 <div class="card"><ul class="rules" style="margin:0;padding-left:18px">
-<li><b>Gruppenphase:</b> 4 Gruppen (A mit 4, B–D mit je 3 Spielern), jeder gegen jeden mit Hin- und Rückspiel (einmal Weiß, einmal Schwarz), 7:30 Min. pro Spiel. Sieg = 1, Remis = ½.</li>
+<li><b>Gruppenphase:</b> 4 Gruppen (A mit 4, B–D mit je 3 Spielern), jeder gegen jeden mit Hin- und Rückspiel (einmal Weiß, einmal Schwarz), 7:30 Min. pro Spiel. Sieg = 1, Remis = 0,5.</li>
 <li>Die <b>ersten beiden jeder Gruppe</b> kommen ins Viertelfinale. Bei Gleichstand um Platz 2: Entscheidungspartie, 3 Min. Blitz.</li>
 <li>Wer ein Spiel nicht spielt, verliert es automatisch. Wer als Nächstes gegen wen spielt, steht in den Gruppenlisten. Den Gegner bitte über die WhatsApp-Gruppe anschreiben.</li>
 <li><b>Viertelfinale und Halbfinale:</b> 4 Spiele à 7:30 Min., 2× Weiß und 2× Schwarz, 2 Tage Zeit. Bei Gleichstand: Entscheidungspartie, 5:00 Min.</li>
@@ -55,7 +55,7 @@ const D={
 // ===== ENDE DATEN =====
 const P4=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]],P3=[[0,1],[0,2],[1,2]];
 const E=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const fmt=x=>x%1?(x>=1?Math.floor(x):"")+"½":String(x);
+const fmt=x=>String(x).replace(".",",");
 function games(G){const P=G.players.length==4?P4:P3,m=P.length,L=[];
  P.forEach((p,i)=>L.push([p[0],p[1],G.g[i],"Hin"]));
  P.forEach((p,i)=>L.push([p[1],p[0],G.g[m+i],"Rück"]));return L}
@@ -84,7 +84,7 @@ function grp(k){
  h+=`</div><div class="card">`;
  const AR=games(G),M=AR.length/2,dc=x=>String(x).replace(".",",");
  AR.forEach(([w,b,r,l],i)=>{
-  let res=r=="w"?"1 – 0":r=="s"?"0 – 1":r=="d"?"½ – ½":"–",lab="";
+  let res=r=="w"?"1 – 0":r=="s"?"0 – 1":r=="d"?"0,5 – 0,5":"–",lab="";
   if(l=="Rück"&&r&&AR[i-M][2]){const hr=AR[i-M][2],A=(hr=="s"?1:hr=="d"?.5:0)+(r=="w"?1:r=="d"?.5:0);res=dc(A)+" – "+dc(2-A);lab=`<span class="mu" style="font-weight:400;font-size:11px">Gesamt </span>`}
   h+=`<div class="g"><span><span class="mu">${l}</span> ⬜ ${E(G.players[w])} · ⬛ ${E(G.players[b])}</span><span class="r" style="white-space:nowrap">${lab}${res}</span></div>`});
  return h+`</div>`;
