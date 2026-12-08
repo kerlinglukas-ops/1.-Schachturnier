@@ -82,9 +82,11 @@ function grp(k){
  if(t.tie)h+=`<div class="note">⚖️ Gleichstand um Platz 2 → Entscheidungspartie (3 Min. Blitz)</div>`;
  if(G.po)h+=`<div class="note">Entscheidungspartie gewonnen: <b>${E(G.po)}</b></div>`;
  h+=`</div><div class="card">`;
- games(G).forEach(([w,b,r,l])=>{
-  const res=r=="w"?"1 – 0":r=="s"?"0 – 1":r=="d"?"½ – ½":"–";
-  h+=`<div class="g"><span><span class="mu">${l}</span> ⬜ ${E(G.players[w])} · ⬛ ${E(G.players[b])}</span><span class="r">${res}</span></div>`});
+ const AR=games(G),M=AR.length/2,dc=x=>String(x).replace(".",",");
+ AR.forEach(([w,b,r,l],i)=>{
+  let res=r=="w"?"1 – 0":r=="s"?"0 – 1":r=="d"?"½ – ½":"–",lab="";
+  if(l=="Rück"&&r&&AR[i-M][2]){const hr=AR[i-M][2],A=(hr=="s"?1:hr=="d"?.5:0)+(r=="w"?1:r=="d"?.5:0);res=dc(A)+" – "+dc(2-A);lab=`<span class="mu" style="font-weight:400;font-size:11px">Gesamt </span>`}
+  h+=`<div class="g"><span><span class="mu">${l}</span> ⬜ ${E(G.players[w])} · ⬛ ${E(G.players[b])}</span><span class="r" style="white-space:nowrap">${lab}${res}</span></div>`});
  return h+`</div>`;
 }
 function match(title,M,a,b,note){
