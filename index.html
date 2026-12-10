@@ -43,11 +43,11 @@ tr.up td{background:var(--hi)}
 // K.-o.-Spiele: "a" = linker Spieler gewinnt, "b" = rechter Spieler gewinnt, "d" = Remis; tb = Entscheidungspartie ("a"/"b")
 const N=k=>({g:Array(k).fill(null),tb:null});
 const D={
- stand:"10. Dez. 2026 · 22 Partien gespielt",
- seed:{C1:"Levin",D1:"Leo",D2:"Luis"}, // vorzeitig feststehende Plätze (z. B. "C1":"Levin"), werden direkt ins Viertelfinale übernommen
+ stand:"10. Dez. 2026 · 24 Partien gespielt",
+ seed:{C1:"Levin",D1:"Leo",D2:"Luis",B1:"Johannes",B2:"Hannes"}, // vorzeitig feststehende Plätze (z. B. "C1":"Levin"), werden direkt ins Viertelfinale übernommen
  groups:{
   A:{players:["Lukas","Nico","Benjamin","Felix"],g:["d",null,"w",null,"s","s","s",null,"s",null,"s","w"],po:null},
-  B:{players:["Hannes","Johannes","Aeneas"],g:["s","w",null,null,"s","s"],po:null},
+  B:{players:["Hannes","Johannes","Aeneas"],g:["s","w","w","w","s","s"],po:null},
   C:{players:["Kilian","Levin","Julian"],g:["s",null,"w","w",null,"s"],po:null},
   D:{players:["Hussein","Luis","Leo"],g:["s","s","s","w","w","w"],po:null}
  },
@@ -101,7 +101,7 @@ function match(title,M,a,b,note){
 function render(){
  document.getElementById("stand").textContent="Stand: "+D.stand;
  const q={};let h="";
- for(const k of "ABCD"){const t=table(D.groups[k]);q[k+"1"]=t.done&&k!="B"?t.T[0].n:null;q[k+"2"]=t.done&&k!="B"?t.T[1].n:null;h+=grp(k)}
+ for(const k of "ABCD"){const t=table(D.groups[k]);q[k+"1"]=t.done?t.T[0].n:null;q[k+"2"]=t.done?t.T[1].n:null;h+=grp(k)}
  Object.assign(q,D.seed);
  h+=`<h2>Viertelfinale</h2>`;
  const Q=[["A1","B2"],["C1","D2"],["B1","A2"],["D1","C2"]].map((p,i)=>match(`Viertelfinale ${i+1} · 4 Spiele`,D["qf"+(i+1)],q[p[0]],q[p[1]],p[0]+" gegen "+p[1]));
