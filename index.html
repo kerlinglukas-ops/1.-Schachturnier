@@ -101,7 +101,7 @@ function match(title,M,a,b,note){
 function render(){
  document.getElementById("stand").textContent="Stand: "+D.stand;
  const q={};let h="";
- for(const k of "ABCD"){const t=table(D.groups[k]);q[k+"1"]=t.done?t.T[0].n:null;q[k+"2"]=t.done?t.T[1].n:null;h+=grp(k)}
+ for(const k of "ABCD"){const t=table(D.groups[k]);q[k+"1"]=t.done&&k!="B"?t.T[0].n:null;q[k+"2"]=t.done&&k!="B"?t.T[1].n:null;h+=grp(k)}
  Object.assign(q,D.seed);
  h+=`<h2>Viertelfinale</h2>`;
  const Q=[["A1","B2"],["C1","D2"],["B1","A2"],["D1","C2"]].map((p,i)=>match(`Viertelfinale ${i+1} · 4 Spiele`,D["qf"+(i+1)],q[p[0]],q[p[1]],p[0]+" gegen "+p[1]));
