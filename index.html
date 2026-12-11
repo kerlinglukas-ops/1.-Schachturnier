@@ -43,12 +43,12 @@ tr.up td{background:var(--hi)}
 // K.-o.-Spiele: "a" = linker Spieler gewinnt, "b" = rechter Spieler gewinnt, "d" = Remis; tb = Entscheidungspartie ("a"/"b")
 const N=k=>({g:Array(k).fill(null),tb:null});
 const D={
- stand:"11. Dez. 2026 · 32 Partien gespielt",
+ stand:"11. Dez. 2026 · 33 Partien gespielt",
  seed:{A1:"Lukas",C1:"Levin",D1:"Leo",D2:"Luis",B1:"Johannes",B2:"Hannes"}, // vorzeitig feststehende Plätze (z. B. "C1":"Levin"), werden direkt ins Viertelfinale übernommen
  groups:{
   A:{players:["Lukas","Nico","Benjamin","Felix"],g:["d","w","w","d","s","s","s","w","s","d","s","w"],po:null},
   B:{players:["Hannes","Johannes","Aeneas"],g:["s","w","w","w","s","s"],po:null},
-  C:{players:["Kilian","Levin","Julian"],g:["s","s","w","w","s","s"],po:null},
+  C:{players:["Kilian","Levin","Julian"],g:["s","s","w","w","s","s"],po:"Julian"},
   D:{players:["Hussein","Luis","Leo"],g:["s","s","s","w","w","w"],po:null}
  },
  qf1:{g:["a","b",null,null],tb:null},qf2:N(4),qf3:N(4),qf4:N(4),sf1:N(4),sf2:N(4),p3:N(4),fin:N(6)
